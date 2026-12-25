@@ -3,8 +3,7 @@
    ========================================================================== */
 
 @media (max-width: 1279px) {
-  .hero-rail,
-  .hero-corner {
+  .hero-rail {
     display: none;
   }
 }
@@ -70,7 +69,7 @@
 
   .hero-title {
     margin-top: 1.4rem;
-    font-size: clamp(3.1rem, 13vw, 8.4rem);
+    font-size: clamp(4rem, 16.8vw, 8.4rem);
   }
 
   .hero-orb-slot {
@@ -272,6 +271,19 @@
   .stat {
     padding: 1.35rem 1.15rem 1.25rem;
   }
+
+  .stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stat:nth-child(even) {
+    padding-right: 0;
+  }
+
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
 }
 
 @media (max-width: 760px) {
@@ -325,7 +337,7 @@
   }
 
   .hero-title {
-    font-size: clamp(2.9rem, 12.5vw, 6.2rem);
+    font-size: clamp(3.75rem, 17.2vw, 6.2rem);
     margin-top: 1.25rem;
   }
 
@@ -616,7 +628,7 @@
   }
 
   .hero-title {
-    font-size: clamp(2.9rem, 13vw, 4.6rem);
+    font-size: clamp(3.45rem, 17vw, 4.6rem);
   }
 
   .hero-lede {
@@ -635,15 +647,15 @@
 /* --------------------------------------------------------------------------
    Short desktop viewports
    -------------------------------------------------------------------------- */
-@media (max-height: 820px) and (min-width: 981px) {
+@media (max-height: 760px) and (min-width: 981px) {
   .hero-inner {
     padding-top: clamp(6.2rem, 11.5vh, 7.4rem);
-    padding-bottom: 8.6rem;
+    padding-bottom: 1.25rem;
   }
 
   .hero-title {
     margin-top: 1rem;
-    font-size: clamp(3.2rem, 7.4vw, 6.4rem);
+    font-size: clamp(4rem, 9.1vw, 8.8rem);
   }
 
   .hero-body {
@@ -681,10 +693,6 @@
    Spaces
    -------------------------------------------------------------------------- */
 @media (max-width: 980px) {
-  .hero-hud {
-    display: none;
-  }
-
   .spaces-head {
     grid-template-columns: 1fr;
     gap: 1rem;
