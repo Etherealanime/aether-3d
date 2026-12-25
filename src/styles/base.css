@@ -525,7 +525,9 @@ html.has-cursor.is-dragging .cursor-ring {
     background 0.5s ease,
     border-color 0.5s ease,
     backdrop-filter 0.5s ease,
-    padding 0.5s var(--ease);
+    padding 0.5s var(--ease),
+    opacity 0.55s ease,
+    visibility 0.55s ease;
 }
 
 .nav.is-scrolled {
@@ -631,7 +633,10 @@ html.has-cursor.is-dragging .cursor-ring {
   padding: 0 1.05rem 0 0.9rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  backdrop-filter: saturate(150%) blur(14px);
   color: var(--paper);
   font-family: var(--font-mono);
   font-size: 0.64rem;
@@ -654,10 +659,12 @@ html.has-cursor.is-dragging .cursor-ring {
 }
 
 html.is-playing .sound-pill {
-  background: var(--accent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 82%, #ffffff) 0%, var(--accent) 52%, var(--accent-2) 135%);
   border-color: transparent;
   color: var(--accent-ink);
-  box-shadow: 0 0 34px -8px color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 34px -8px color-mix(in srgb, var(--accent) 75%, transparent);
 }
 
 .eq {
@@ -738,6 +745,7 @@ html.is-playing .eq i:nth-child(4) { animation-delay: -0.12s; animation-duration
   font-weight: 650;
   letter-spacing: -0.005em;
   white-space: nowrap;
+  overflow: hidden;
   transition:
     transform 0.4s var(--ease),
     background 0.35s ease,
@@ -750,17 +758,40 @@ html.is-playing .eq i:nth-child(4) { animation-delay: -0.12s; animation-duration
   transform: scale(0.975) !important;
 }
 
+/* Liquid-glass sheen sweep (Pinterest glass-button template language). */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.75s var(--ease);
+  pointer-events: none;
+}
+
+.btn:hover::after {
+  transform: translateX(130%);
+}
+
 .btn--primary {
   padding-left: 0.5rem;
   padding-right: 1.55rem;
-  background: var(--accent);
+  background:
+    radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 44%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 82%, #ffffff) 0%, var(--accent) 48%, var(--accent-2) 130%);
   color: var(--accent-ink);
-  box-shadow: 0 18px 44px -22px color-mix(in srgb, var(--accent) 90%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -10px 18px -12px rgba(0, 0, 0, 0.35),
+    0 18px 44px -22px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 
 .btn--primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 52px -20px color-mix(in srgb, var(--accent) 90%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -10px 18px -12px rgba(0, 0, 0, 0.35),
+    0 26px 54px -20px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 
 .btn-icon {
@@ -770,7 +801,11 @@ html.is-playing .eq i:nth-child(4) { animation-delay: -0.12s; animation-duration
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 50%;
-  background: var(--accent-ink);
+  background: linear-gradient(150deg, #232633 0%, #05060a 78%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.55),
+    0 6px 14px -6px rgba(0, 0, 0, 0.55);
   color: var(--accent);
   transition: transform 0.45s var(--ease);
 }
@@ -798,10 +833,13 @@ html.is-playing .icon-pause {
 
 .btn--ghost {
   border-color: var(--line-strong);
-  background: rgba(255, 255, 255, 0.035);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 32px -24px rgba(0, 0, 0, 0.85);
   color: var(--paper);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: saturate(150%) blur(16px);
+  backdrop-filter: saturate(150%) blur(16px);
 }
 
 .btn--ghost:hover {

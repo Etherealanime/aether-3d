@@ -234,6 +234,340 @@
 }
 
 /* --------------------------------------------------------------------------
+   Spaces / rooms
+   -------------------------------------------------------------------------- */
+.spaces {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 6, 10, 0.88) 0%,
+    rgba(5, 6, 10, 0.25) 14%,
+    rgba(5, 6, 10, 0.05) 40%,
+    rgba(5, 6, 10, 0.05) 68%,
+    rgba(5, 6, 10, 0.5) 90%,
+    rgba(5, 6, 10, 0.88) 100%
+  );
+}
+
+.spaces .container {
+  position: relative;
+  z-index: 2;
+}
+
+.spaces-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+}
+
+.spaces-intro {
+  max-width: 30rem;
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: rgba(var(--paper-rgb), 0.62);
+}
+
+.spaces-intro strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.spaces-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.4rem;
+  margin-top: 2rem;
+}
+
+.drift-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.68rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(var(--paper-rgb), 0.78);
+  transition:
+    border-color 0.35s ease,
+    background 0.35s ease,
+    color 0.35s ease,
+    transform 0.35s var(--ease);
+}
+
+.drift-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  transform: translateY(-1px);
+}
+
+.drift-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.drift-btn[aria-pressed='true'] {
+  border-color: transparent;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 82%, #ffffff) 0%, var(--accent) 52%, var(--accent-2) 135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 14px 30px -16px color-mix(in srgb, var(--accent) 85%, transparent);
+  color: var(--accent-ink);
+}
+
+.drift-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.drift-btn[aria-pressed='true'] .drift-dot {
+  opacity: 1;
+  animation: driftPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes driftPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.55;
+  }
+}
+
+.session-chip {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(var(--paper-rgb), 0.45);
+}
+
+.session-chip strong {
+  margin-left: 0.45rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.spaces-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.space-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 1.45rem;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.015));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 20px 38px -28px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  backdrop-filter: saturate(150%) blur(14px);
+  text-align: left;
+  transition:
+    border-color 0.35s ease,
+    background 0.35s ease,
+    transform 0.35s var(--ease),
+    box-shadow 0.35s ease;
+}
+
+.space-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 26px 46px -26px rgba(0, 0, 0, 0.9);
+}
+
+.space-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.space-card.is-active {
+  border-color: var(--accent);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.04)), rgba(255, 255, 255, 0.015));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px var(--accent),
+    0 24px 48px -26px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+.space-swatch {
+  position: relative;
+  display: block;
+  height: 5.6rem;
+  margin-bottom: 0.9rem;
+  overflow: hidden;
+  border-radius: 0.85rem;
+}
+
+.space-swatch i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  transition: transform 0.55s var(--ease);
+}
+
+.space-card:hover .space-swatch i {
+  transform: translate(-50%, -50%) scale(1.14);
+}
+
+/* Orbit ring crossing each space orb — the AETHER signature in miniature. */
+.space-swatch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 74%;
+  height: 42%;
+  border: 1.5px solid var(--ring, rgba(255, 255, 255, 0.55));
+  border-radius: 50%;
+  opacity: 0.85;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  pointer-events: none;
+}
+
+.space-swatch--deepfield {
+  --ring: #7ce7ff;
+}
+.space-swatch--nebula {
+  --ring: #c98aff;
+}
+.space-swatch--solar {
+  --ring: #ffc857;
+}
+.space-swatch--velvet {
+  --ring: #ff8ac2;
+}
+
+.space-swatch--deepfield {
+  background: radial-gradient(circle at 32% 28%, #123a52, #04060b 72%);
+}
+.space-swatch--deepfield i {
+  background: radial-gradient(circle at 34% 30%, #ffffff, #7ce7ff 45%, #6c63ff 100%);
+  box-shadow: 0 0 26px rgba(124, 231, 255, 0.65);
+}
+
+.space-swatch--nebula {
+  background: radial-gradient(circle at 30% 26%, #3d1160, #07040d 74%);
+}
+.space-swatch--nebula i {
+  background: radial-gradient(circle at 34% 30%, #ffffff, #b44dff 48%, #26ffd2 115%);
+  box-shadow: 0 0 26px rgba(180, 77, 255, 0.65);
+}
+
+.space-swatch--solar {
+  background: radial-gradient(circle at 30% 26%, #5c2d06, #0a0502 74%);
+}
+.space-swatch--solar i {
+  background: radial-gradient(circle at 34% 30%, #ffffff, #ffb020 50%, #ff2e63 118%);
+  box-shadow: 0 0 26px rgba(255, 176, 32, 0.65);
+}
+
+.space-swatch--velvet {
+  background: radial-gradient(circle at 30% 26%, #47102f, #0b0408 74%);
+}
+.space-swatch--velvet i {
+  background: radial-gradient(circle at 34% 30%, #ffffff, #ff4d9a 50%, #7a45ff 115%);
+  box-shadow: 0 0 26px rgba(255, 77, 154, 0.6);
+}
+
+/* Glossy sheen across the top of each space swatch (template dome light). */
+.space-swatch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), transparent 46%);
+  pointer-events: none;
+}
+
+.space-name {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.space-card small {
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  color: rgba(var(--paper-rgb), 0.52);
+}
+
+.space-check {
+  position: absolute;
+  top: 1.35rem;
+  right: 1.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s var(--ease);
+}
+
+.space-check svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.space-card.is-active .space-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.spaces-progress {
+  margin-top: 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(var(--paper-rgb), 0.45);
+}
+
+/* --------------------------------------------------------------------------
    Studio / instrument
    -------------------------------------------------------------------------- */
 .studio {
@@ -613,9 +947,15 @@ html.is-playing .console-status {
   width: 3.2rem;
   height: 3.2rem;
   border-radius: 50%;
-  background: var(--accent);
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(140deg, color-mix(in srgb, var(--accent) 78%, #ffffff) 0%, var(--accent) 52%, var(--accent-2) 135%);
   color: var(--accent-ink);
-  box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--accent) 90%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.22),
+    0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent),
+    0 16px 36px -14px color-mix(in srgb, var(--accent) 90%, transparent);
   transition:
     transform 0.35s var(--ease),
     box-shadow 0.35s ease;
@@ -623,7 +963,11 @@ html.is-playing .console-status {
 
 .play-orb:hover {
   transform: scale(1.07);
-  box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--accent) 90%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.22),
+    0 0 0 8px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 20px 42px -12px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 
 .play-orb:active {
@@ -806,20 +1150,45 @@ html.is-playing .signal-foot span:first-child {
 }
 
 .poster-btn {
+  --t1: var(--accent);
+  --t2: var(--accent-2);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.9rem;
   width: 100%;
-  padding: 0.8rem 0.95rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1.05rem;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 0.92rem 1.05rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1.45rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 20px 38px -20px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: saturate(150%) blur(16px);
+  backdrop-filter: saturate(150%) blur(16px);
   color: var(--paper);
   text-align: left;
   transition:
     border-color 0.35s ease,
     background 0.35s ease,
-    transform 0.35s var(--ease);
+    transform 0.35s var(--ease),
+    box-shadow 0.35s ease;
+}
+
+.poster-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.16) 50%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.7s var(--ease);
+  pointer-events: none;
+}
+
+.poster-btn:hover::after {
+  transform: translateX(130%);
 }
 
 .poster-btn:hover {
@@ -843,29 +1212,57 @@ html.is-playing .signal-foot span:first-child {
 }
 
 .poster-btn--ghost {
-  background: transparent;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012));
 }
 
-.poster-icon--ghost {
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--accent);
+/* Per-action glass-dome colours (Pinterest liquid-glass template palette). */
+.poster-btn--poster {
+  --t1: #67e8ff;
+  --t2: #ff6fb5;
 }
+
+.poster-btn--clip {
+  --t1: #b45cff;
+  --t2: #ff8a3d;
+}
+
+.poster-btn--ambient {
+  --t1: #d7ff5e;
+  --t2: #39d5ff;
+}
+
+/* Ghost export buttons share the same glossy dome icons; only the tile tint differs. */
 
 .poster-icon {
+  position: relative;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 2.45rem;
-  height: 2.45rem;
-  border-radius: 0.8rem;
-  background: var(--accent);
-  color: var(--accent-ink);
+  width: 3.05rem;
+  height: 3.05rem;
+  overflow: hidden;
+  border-radius: 34%;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 46%),
+    linear-gradient(140deg, var(--t1) 0%, var(--t2) 132%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -10px 16px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 14px 26px -12px rgba(0, 0, 0, 0.8),
+    0 0 24px -6px var(--t1);
+  color: #0a0c14;
+  transition: transform 0.4s var(--ease);
 }
 
 .poster-icon svg {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.42rem;
+  height: 1.42rem;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
+}
+
+.poster-btn:hover .poster-icon {
+  transform: translateY(-1px) scale(1.07) rotate(-3deg);
 }
 
 .poster-copy {
@@ -895,14 +1292,80 @@ html.is-playing .signal-foot span:first-child {
 
 .poster-format {
   flex-shrink: 0;
-  padding: 0.32rem 0.55rem;
+  padding: 0.34rem 0.6rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 99px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   font-family: var(--font-mono);
   font-size: 0.56rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   color: rgba(var(--paper-rgb), 0.66);
+}
+
+/* Ambient mode: the page dissolves, only the sculpture remains. */
+main,
+.footer {
+  transition:
+    opacity 0.55s ease,
+    visibility 0.55s ease;
+}
+
+html.is-ambient {
+  overflow: hidden;
+}
+
+html.is-ambient .nav,
+html.is-ambient main,
+html.is-ambient .footer,
+html.is-ambient .grain,
+html.is-ambient .scroll-progress,
+html.is-ambient .toast,
+html.is-ambient.has-cursor.is-cursor-visible .cursor {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.is-ambient #scene {
+  opacity: 1;
+}
+
+html.is-ambient.has-cursor,
+html.is-ambient.has-cursor * {
+  cursor: auto !important;
+}
+
+.ambient-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 1.35rem;
+  z-index: 960;
+  transform: translateX(-50%);
+  padding: 0.55rem 1.05rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(5, 6, 10, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  color: rgba(var(--paper-rgb), 0.72);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease 0.4s,
+    visibility 0.6s ease 0.4s;
+}
+
+html.is-ambient .ambient-hint {
+  opacity: 0.9;
+  visibility: visible;
 }
 
 .console-foot {

@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { MODES } from './modes.js';
+import { MODES, SPACES } from './modes.js';
 import {
   ORB_VERTEX,
   ORB_FRAGMENT,
@@ -513,11 +513,15 @@ export function createExperience({ canvas, onReady, onFallback } = {}) {
   let bloomTarget = 0.24;
   let ampTarget = 0.078;
 
-  function applyMode(modeKey, immediate = false) {
-    const mode = MODES[modeKey];
-    if (!mode) return;
+  // Active visual room. `deepfield` follows the mood palette; other spaces impose their own.
+  let activeSpace = 'deepfield';
+  let paletteTheme = MODES.lucid;
+  const spaceState = { ringSpeed: 1, fragScale: 1, auraScale: 1 };
+  const spaceTarget = { ringSpeed: 1, fragScale: 1, auraScale: 1 };
+
+  function retargetPalette(immediate = false) {
     bindings.forEach((binding) => {
-      binding.target.set(binding.resolve(mode));
+      binding.target.set(binding.resolve(paletteTheme));
       if (immediate || binding.first) {
         binding.current.copy(binding.target);
         binding.first = false;
@@ -525,12 +529,29 @@ export function createExperience({ canvas, onReady, onFallback } = {}) {
         binding.apply(tempColor);
       }
     });
-    bloomTarget = mode.shader.bloom;
+    bloomTarget = paletteTheme.shader.bloom;
+    if (immediate) bloomPass.strength = bloomTarget;
+  }
+
+  function applyMode(modeKey, immediate = false) {
+    const mode = MODES[modeKey];
+    if (!mode) return;
     ampTarget = mode.id === 'solar' ? 0.09 : mode.id === 'velvet' ? 0.072 : 0.078;
-    if (immediate) {
-      bloomPass.strength = bloomTarget;
-      orbUniforms.uAmp.value = ampTarget;
-    }
+    if (activeSpace === 'deepfield') paletteTheme = mode;
+    retargetPalette(immediate);
+    if (immediate) orbUniforms.uAmp.value = ampTarget;
+  }
+
+  function applySpace(spaceKey, immediate = false) {
+    const space = SPACES[spaceKey];
+    if (!space) return;
+    activeSpace = spaceKey;
+    paletteTheme = spaceKey === 'deepfield' ? MODES[activeMode] : space;
+    retargetPalette(immediate);
+    spaceTarget.ringSpeed = space.ringSpeed;
+    spaceTarget.fragScale = space.fragScale;
+    spaceTarget.auraScale = space.auraScale;
+    if (immediate) Object.assign(spaceState, spaceTarget);
   }
 
   // ---------------------------------------------------------------------------
@@ -690,6 +711,14 @@ export function createExperience({ canvas, onReady, onFallback } = {}) {
     }
     bloomPass.strength += (bloomTarget - bloomPass.strength) * paletteK;
 
+    // Space atmosphere eases in: ring tempo, fragment scale, halo size.
+    const spaceK = 1 - Math.exp(-dt * 2.2);
+    spaceState.ringSpeed += (spaceTarget.ringSpeed - spaceState.ringSpeed) * spaceK;
+    spaceState.fragScale += (spaceTarget.fragScale - spaceState.fragScale) * spaceK;
+    spaceState.auraScale += (spaceTarget.auraScale - spaceState.auraScale) * spaceK;
+    fragmentsGroup.scale.setScalar(spaceState.fragScale);
+    auraMesh.scale.setScalar(spaceState.auraScale);
+
     // Pointer + drag easing.
     const pointerK = 1 - Math.exp(-dt * 4.6);
     pointer.x += (pointer.tx - pointer.x) * pointerK;
@@ -738,14 +767,14 @@ export function createExperience({ canvas, onReady, onFallback } = {}) {
     // Rings.
     for (let i = 0; i < rings.length; i += 1) {
       const ring = rings[i];
-      ring.spinner.rotation.z += step * ring.speed * (1 + energy * 0.55);
+      ring.spinner.rotation.z += step * ring.speed * spaceState.ringSpeed * (1 + energy * 0.55);
       ring.pivot.rotation.y = ring.baseRotY + Math.sin(elapsed * 0.23 + ring.phase) * 0.09;
     }
 
     // Orbiters.
     for (let i = 0; i < satellites.length; i += 1) {
       const satellite = satellites[i];
-      satellite.spinner.rotation.z += step * satellite.speed * (1 + energy * 0.45);
+      satellite.spinner.rotation.z += step * satellite.speed * spaceState.ringSpeed * (1 + energy * 0.45);
       satellite.mesh.position.y = Math.sin(elapsed * 0.85 + satellite.phase) * satellite.bob;
       satellite.mesh.rotation.x += step * satellite.selfX;
       satellite.mesh.rotation.y += step * satellite.selfY;
@@ -825,6 +854,13 @@ export function createExperience({ canvas, onReady, onFallback } = {}) {
     },
     getMode() {
       return activeMode;
+    },
+    setSpace(spaceKey, immediate = false) {
+      if (!SPACES[spaceKey]) return;
+      applySpace(spaceKey, immediate);
+    },
+    getSpace() {
+      return activeSpace;
     },
     getPose() {
       return { ...pose };

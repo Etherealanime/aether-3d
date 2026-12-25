@@ -61,6 +61,8 @@
               "Generative Web Audio soundtrack, no samples or loops",
               "Three moods: Lucid drift, Velvet hours, Solar bloom",
               "PNG poster and WebM clip export",
+              "Fullscreen ambient viewing mode",
+              "Four explorable 3D spaces with an auto-drift journey mode",
               "Full keyboard and touch controls"
             ]
           }
@@ -126,6 +128,7 @@
 
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#manifesto" data-nav="manifesto">Manifesto</a>
+          <a href="#spaces" data-nav="spaces">Spaces</a>
           <a href="#studio" data-nav="studio">Instrument</a>
           <a href="#closing" data-nav="closing">Listen</a>
         </nav>
@@ -209,7 +212,7 @@
         <div class="hero-rail" aria-hidden="true">
           <span>Scroll to resonate</span>
           <i></i>
-          <span>01 / 04</span>
+          <span>01 / 05</span>
         </div>
       </section>
 
@@ -290,11 +293,68 @@
         </div>
       </section>
 
+      <!-- ============================================================== SPACES -->
+      <section class="spaces section" id="spaces" data-section="spaces" aria-labelledby="spaces-title">
+        <div class="container">
+          <div class="section-top">
+            <span class="section-label"><i aria-hidden="true"></i>02 / Spaces</span>
+            <span class="section-aside">Four rooms made of light</span>
+          </div>
+
+          <div class="spaces-head reveal">
+            <h2 class="section-title" id="spaces-title">Rooms you can <em>live in.</em></h2>
+            <p class="spaces-intro">
+              A mood scores the sculpture; a space decides where it stands. Wander between four 3D rooms — each bends the
+              light, the orbit tempo and the halo differently — then press <strong>F</strong> and stay as long as you like.
+            </p>
+          </div>
+
+          <div class="spaces-tools reveal">
+            <button class="drift-btn" id="driftToggle" type="button" aria-pressed="false">
+              <span class="drift-dot" aria-hidden="true"></span>
+              <span data-drift-label>Start drift — let the rooms change on their own</span>
+            </button>
+            <p class="session-chip" aria-label="Time spent here">
+              Time here <strong data-session-clock>00:00</strong>
+            </p>
+          </div>
+
+          <div class="spaces-grid reveal" role="group" aria-label="Choose a space">
+            <button class="space-card is-active" type="button" data-space="deepfield" aria-pressed="true">
+              <span class="space-swatch space-swatch--deepfield" aria-hidden="true"><i></i></span>
+              <span class="space-name">Deep Field</span>
+              <small>Follows your mood · the original void</small>
+              <span class="space-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </button>
+            <button class="space-card" type="button" data-space="nebula" aria-pressed="false">
+              <span class="space-swatch space-swatch--nebula" aria-hidden="true"><i></i></span>
+              <span class="space-name">Nebula Garden</span>
+              <small>Lush · drifting · ultraviolet</small>
+              <span class="space-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </button>
+            <button class="space-card" type="button" data-space="solar" aria-pressed="false">
+              <span class="space-swatch space-swatch--solar" aria-hidden="true"><i></i></span>
+              <span class="space-name">Solar Court</span>
+              <small>Radiant · swift · golden</small>
+              <span class="space-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </button>
+            <button class="space-card" type="button" data-space="velvet" aria-pressed="false">
+              <span class="space-swatch space-swatch--velvet" aria-hidden="true"><i></i></span>
+              <span class="space-name">Velvet Lounge</span>
+              <small>Slow · low-lit · intimate</small>
+              <span class="space-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </button>
+          </div>
+
+          <p class="spaces-progress" data-spaces-progress aria-live="polite">Spaces visited 0/4 · Moods heard 0/3 — there is no hurry, and no end.</p>
+        </div>
+      </section>
+
       <!-- ============================================================== STUDIO -->
       <section class="studio section" id="studio" data-section="studio" aria-labelledby="studio-title">
         <div class="container">
           <div class="section-top">
-            <span class="section-label"><i aria-hidden="true"></i>02 / The instrument</span>
+            <span class="section-label"><i aria-hidden="true"></i>03 / The instrument</span>
             <span class="section-aside">Real-time WebGL · Live synthesis</span>
           </div>
 
@@ -401,9 +461,9 @@
               </div>
 
               <div class="poster-row">
-                <button class="poster-btn" id="exportPoster" type="button" aria-describedby="posterHint">
+                <button class="poster-btn poster-btn--poster" id="exportPoster" type="button" aria-describedby="posterHint">
                   <span class="poster-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><path d="M4 17v2.2A1.8 1.8 0 0 0 5.8 21h12.4A1.8 1.8 0 0 0 20 19.2V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.7" /><circle cx="9" cy="10" r="1.5" fill="currentColor" /><path d="m5 17.5 4.8-4.8 2.7 2.7 2.8-2.4 3.7 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   </span>
                   <span class="poster-copy">
                     <strong data-poster-label>Export poster</strong>
@@ -411,15 +471,25 @@
                   </span>
                   <span class="poster-format" aria-hidden="true">PNG</span>
                 </button>
-                <button class="poster-btn poster-btn--ghost" id="exportClip" type="button" aria-describedby="clipHint">
+                <button class="poster-btn poster-btn--ghost poster-btn--clip" id="exportClip" type="button" aria-describedby="clipHint">
                   <span class="poster-icon poster-icon--ghost" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="m15 10.5 4.5-2.6a1 1 0 0 1 1.5.9v5.4a1 1 0 0 1-1.5.9L15 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><rect x="3" y="7" width="12" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+                    <svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10.5" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="m8.6 10.4 4.2 1.9-4.2 1.9v-3.8Z" fill="currentColor" /><path d="m15.6 10.6 3.3-1.8a1 1 0 0 1 1.5.9v5.6a1 1 0 0 1-1.5.9l-3.3-1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
                   </span>
                   <span class="poster-copy">
                     <strong data-clip-label>Export 6-second clip</strong>
                     <small id="clipHint">Record the living sculpture as a short WebM video</small>
                   </span>
                   <span class="poster-format" aria-hidden="true">WEBM</span>
+                </button>
+                <button class="poster-btn poster-btn--ghost poster-btn--ambient" id="ambientToggle" type="button" aria-pressed="false" aria-describedby="ambientHint">
+                  <span class="poster-icon poster-icon--ghost" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9V5.8A1.8 1.8 0 0 1 5.8 4H9m6 0h3.2A1.8 1.8 0 0 1 20 5.8V9m0 6v3.2a1.8 1.8 0 0 1-1.8 1.8H15m-6 0H5.8A1.8 1.8 0 0 1 4 18.2V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /><ellipse cx="12" cy="12" rx="5.2" ry="2" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-24 12 12)" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /></svg>
+                  </span>
+                  <span class="poster-copy">
+                    <strong>Ambient mode</strong>
+                    <small id="ambientHint">Fullscreen sculpture only, sound on — press F or Esc to exit</small>
+                  </span>
+                  <span class="poster-format" aria-hidden="true">F</span>
                 </button>
               </div>
 
@@ -437,7 +507,7 @@
       <section class="closing section" id="closing" data-section="closing" aria-labelledby="closing-title">
         <div class="container closing-inner">
           <div class="closing-copy">
-            <span class="section-label closing-anchor"><i aria-hidden="true"></i>03 / Stay a while</span>
+            <span class="section-label closing-anchor"><i aria-hidden="true"></i>04 / Stay a while</span>
             <h2 class="closing-title" id="closing-title">Don't just look.<br /><em>Listen.</em></h2>
             <p class="closing-lede">
               The sculpture is already waiting. Press play, turn it up, and let the light move through you.
@@ -479,6 +549,7 @@
         <div class="footer-col">
           <span class="mini-label">Explore</span>
           <a href="#manifesto">Manifesto</a>
+          <a href="#spaces">Spaces</a>
           <a href="#studio">The instrument</a>
           <a href="#closing">Listen</a>
         </div>
@@ -497,6 +568,7 @@
     </footer>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="ambient-hint" aria-hidden="true">Ambient — press F or Esc to exit</div>
 
     <script type="module" src="/src/main.js"></script>
     <script>

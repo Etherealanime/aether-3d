@@ -7,7 +7,7 @@ import './styles/base.css';
 import './styles/sections.css';
 import './styles/responsive.css';
 
-import { MODES, MODE_ORDER } from './modes.js';
+import { MODES, MODE_ORDER, SPACES, SPACE_ORDER } from './modes.js';
 import { SoundScape } from './audio.js';
 import { createExperience } from './scene.js';
 
@@ -30,6 +30,7 @@ const heroSlot = document.querySelector('.hero-orb-slot');
 const studioStage = document.querySelector('.studio-stage');
 const closingSlot = document.querySelector('.closing-space:not(.closing-space--desktop)');
 const manifestoSection = document.getElementById('manifesto');
+const spacesSection = document.getElementById('spaces');
 const consoleEl = document.getElementById('console');
 const volumeInput = document.getElementById('volume');
 const volumeOut = document.getElementById('volumeOut');
@@ -40,10 +41,21 @@ const sectionEls = [...document.querySelectorAll('[data-section]')];
 const navLinks = [...document.querySelectorAll('[data-nav]')];
 const playButtons = [...document.querySelectorAll('[data-play-toggle]')];
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
+const spaceButtons = [...document.querySelectorAll('[data-space]')];
 const revealEls = [...document.querySelectorAll('.reveal')];
+
+function storedSpace() {
+  try {
+    const value = window.localStorage.getItem('aether-space');
+    return SPACE_ORDER.includes(value) ? value : 'deepfield';
+  } catch {
+    return 'deepfield';
+  }
+}
 
 const state = {
   mode: 'lucid',
+  space: storedSpace(),
   playing: false,
   activeSection: 'hero',
   volume: 0.72,
@@ -66,6 +78,40 @@ function showToast(message, duration = 4200) {
   toast.classList.add('is-visible');
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), duration);
+}
+
+/* Exploration progress — a gentle reason to keep wandering (persisted). */
+function loadProgress() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem('aether-progress') || 'null');
+    if (parsed && Array.isArray(parsed.spaces) && Array.isArray(parsed.moods)) return parsed;
+  } catch {
+    /* fresh start */
+  }
+  return { spaces: [], moods: [] };
+}
+
+const progress = loadProgress();
+
+function saveProgress() {
+  try {
+    window.localStorage.setItem('aether-progress', JSON.stringify(progress));
+  } catch {
+    /* private mode — progress just won't persist */
+  }
+}
+
+function renderSpacesProgress() {
+  document.querySelectorAll('[data-spaces-progress]').forEach((el) => {
+    el.textContent = `Spaces visited ${progress.spaces.length}/4 · Moods heard ${progress.moods.length}/3 — there is no hurry, and no end.`;
+  });
+}
+
+function markProgress(kind, id) {
+  if (!Array.isArray(progress[kind]) || progress[kind].includes(id)) return;
+  progress[kind].push(id);
+  saveProgress();
+  renderSpacesProgress();
 }
 
 /* --------------------------------------------------------------------------
@@ -162,7 +208,29 @@ function applyMode(modeKey, { immediate = false } = {}) {
 
   if (experience) experience.setMode(modeKey, immediate);
   audio.setMode(modeKey);
+  markProgress('moods', modeKey);
   syncSignalCopy();
+}
+
+function applySpace(spaceKey, { immediate = false, announce = false } = {}) {
+  const space = SPACES[spaceKey];
+  if (!space) return;
+  state.space = spaceKey;
+
+  spaceButtons.forEach((button) => {
+    const active = button.dataset.space === spaceKey;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+
+  if (experience) experience.setSpace(spaceKey, immediate);
+  try {
+    window.localStorage.setItem('aether-space', spaceKey);
+  } catch {
+    /* stay in-memory only */
+  }
+  markProgress('spaces', spaceKey);
+  if (announce) showToast(`Now in ${space.name} — ${space.tagline}`);
 }
 
 function syncVolume(rawValue) {
@@ -458,6 +526,110 @@ async function exportClip() {
 
 if (exportClipBtn) exportClipBtn.addEventListener('click', exportClip);
 
+/* --------------------------------------------------------------------------
+   Ambient mode (UI Animation idea from the doc: strip the chrome away and
+   leave a fullscreen, living sculpture; F toggles, Esc exits)
+   -------------------------------------------------------------------------- */
+const ambientBtn = document.getElementById('ambientToggle');
+let hadFullscreen = false;
+
+function setAmbient(on, { syncFullscreen = true } = {}) {
+  const active = root.classList.contains('is-ambient');
+  if (on === active) return;
+  root.classList.toggle('is-ambient', on);
+  if (ambientBtn) ambientBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  updateScroll();
+
+  if (on) {
+    if (!state.playing) togglePlayback();
+    if (syncFullscreen && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  } else if (syncFullscreen && document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+if (ambientBtn) {
+  ambientBtn.addEventListener('click', () => setAmbient(!root.classList.contains('is-ambient')));
+}
+
+spaceButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    if (button.dataset.space !== state.space) applySpace(button.dataset.space, { announce: true });
+  });
+});
+
+/* --------------------------------------------------------------------------
+   Stay a while: session clock + drift (slow auto-journey through rooms/moods)
+   -------------------------------------------------------------------------- */
+const sessionStart = performance.now();
+const sessionClockEls = document.querySelectorAll('[data-session-clock]');
+window.setInterval(() => {
+  const text = formatTime((performance.now() - sessionStart) / 1000);
+  sessionClockEls.forEach((el) => {
+    el.textContent = text;
+  });
+}, 1000);
+
+const driftBtn = document.getElementById('driftToggle');
+let driftOn = false;
+let driftTimer = 0;
+let driftTickCount = 0;
+
+function driftStep() {
+  driftTickCount += 1;
+  const nextSpace = SPACE_ORDER[(SPACE_ORDER.indexOf(state.space) + 1) % SPACE_ORDER.length];
+  applySpace(nextSpace);
+  if (driftTickCount % 2 === 0) {
+    const nextMode = MODE_ORDER[(MODE_ORDER.indexOf(state.mode) + 1) % MODE_ORDER.length];
+    applyMode(nextMode);
+    if (!state.playing) togglePlayback();
+  }
+  showToast(`Drifting — ${SPACES[nextSpace].name} · ${MODES[state.mode].name}`, 3400);
+}
+
+function setDrift(on) {
+  driftOn = on;
+  if (driftBtn) {
+    driftBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const label = driftBtn.querySelector('[data-drift-label]');
+    if (label) {
+      label.textContent = on ? 'Drifting — tap to stop the journey' : 'Start drift — let the rooms change on their own';
+    }
+  }
+  if (on) {
+    driftTimer = window.setInterval(driftStep, 60000);
+    showToast('Drift on — a new room every minute. Settle in.', 3600);
+  } else if (driftTimer) {
+    window.clearInterval(driftTimer);
+    driftTimer = 0;
+  }
+}
+
+if (driftBtn) driftBtn.addEventListener('click', () => setDrift(!driftOn));
+
+// Leaving native fullscreen with Esc also leaves ambient mode.
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) {
+    hadFullscreen = true;
+  } else if (hadFullscreen) {
+    hadFullscreen = false;
+    setAmbient(false, { syncFullscreen: false });
+  }
+});
+
+window.addEventListener('keydown', (event) => {
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const target = event.target;
+  if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (event.key === 'Escape' && root.classList.contains('is-ambient')) {
+    setAmbient(false);
+  } else if (event.key === 'f' || event.key === 'F') {
+    setAmbient(!root.classList.contains('is-ambient'));
+  }
+});
+
 if (consoleEl) {
   consoleEl.addEventListener(
     'pointermove',
@@ -622,6 +794,9 @@ function computePose(section) {
     if (section === 'manifesto') {
       return { x: clamp(0.385 * visibleWidth, 2.6, 4.4), y: -0.06, scale: clamp(heroScale * 0.82, 0.68, 0.84), opacity: 0.36 };
     }
+    if (section === 'spaces') {
+      return { x: clamp(0.4 * visibleWidth, 2.8, 4.4), y: -0.05, scale: clamp(heroScale * 0.88, 0.7, 0.9), opacity: 0.45 };
+    }
     if (section === 'studio') {
       return { x: leftX, y: 0.05, scale: clamp(heroScale * 0.9, 0.7, 0.88), opacity: 1 };
     }
@@ -658,6 +833,16 @@ function computePose(section) {
     };
   }
 
+  if (section === 'spaces' && spacesSection) {
+    const rect = spacesSection.getBoundingClientRect();
+    return {
+      x: Math.min(visibleWidth * 0.2, 1.2),
+      y: clamp(worldYForRect(rect, height) * 0.2, -2.0, 2.0),
+      scale: mobileScale * 0.8,
+      opacity: 0.35,
+    };
+  }
+
   // Mobile manifesto: let the sculpture glow softly at the right edge.
   const rect = manifestoSection ? manifestoSection.getBoundingClientRect() : { top: 0, height: height };
   return {
@@ -666,6 +851,17 @@ function computePose(section) {
     scale: mobileScale * 0.72,
     opacity: 0.3,
   };
+}
+
+function ambientPose() {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const aspect = width / Math.max(1, height);
+  const visibleWidth = VISIBLE_HEIGHT * aspect;
+  if (width > 980) {
+    return { x: 0, y: 0, scale: clamp(0.78 + (aspect - 1.25) * 0.3, 0.74, 0.92), opacity: 1 };
+  }
+  return { x: 0, y: 0, scale: clamp(visibleWidth / 6.25, 0.42, 0.78), opacity: 1 };
 }
 
 function getActiveSection() {
@@ -726,7 +922,7 @@ function updateScroll() {
   }
 
   if (experience) {
-    const pose = computePose(active);
+    const pose = root.classList.contains('is-ambient') ? ambientPose() : computePose(active);
     experience.setPose(pose);
     root.style.setProperty('--scene-opacity', String(pose.opacity));
   }
@@ -920,6 +1116,8 @@ async function boot() {
 
 /* Initial state */
 applyMode(state.mode, { immediate: true });
+applySpace(state.space, { immediate: true });
+renderSpacesProgress();
 syncVolume(72);
 syncPlayingUI();
 updateScroll();

@@ -690,6 +690,39 @@
 }
 
 /* --------------------------------------------------------------------------
+   Spaces
+   -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .spaces-head {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .spaces-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .space-swatch {
+    height: 4rem;
+  }
+
+  .space-name {
+    font-size: 0.92rem;
+  }
+
+  .space-card small {
+    font-size: 0.54rem;
+  }
+
+  .drift-btn {
+    padding: 0.62rem 0.95rem;
+    font-size: 0.58rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Reduced motion
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
