@@ -26,7 +26,47 @@
       content="An audio-reactive 3D sculpture you can play. Bend the light, choose a mood, and wake a score synthesized live in your browser."
     />
     <meta name="twitter:image" content="https://etherealanime.github.io/aether-3d/og-image.jpg" />
+    <link rel="canonical" href="https://etherealanime.github.io/aether-3d/" />
+    <!-- Security: everything is self-hosted; localhost connect-src only keeps Vite HMR working in dev. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "AETHER",
+            "alternateName": "AETHER — Hear the unseen",
+            "url": "https://etherealanime.github.io/aether-3d/",
+            "description": "An audio-reactive 3D sculpture you can play. Bend the light, choose a mood, and wake a score synthesized live in your browser.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "AETHER",
+            "url": "https://etherealanime.github.io/aether-3d/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript and WebGL2",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Real-time WebGL liquid-metal sculpture",
+              "Generative Web Audio soundtrack, no samples or loops",
+              "Three moods: Lucid drift, Velvet hours, Solar bloom",
+              "PNG poster and WebM clip export",
+              "Full keyboard and touch controls"
+            ]
+          }
+        ]
+      }
+    </script>
     <script>
       document.documentElement.classList.remove('no-js');
       document.documentElement.classList.add('js');
@@ -370,6 +410,16 @@
                     <small id="posterHint">Save this exact sculpture &amp; mood as a high-resolution PNG</small>
                   </span>
                   <span class="poster-format" aria-hidden="true">PNG</span>
+                </button>
+                <button class="poster-btn poster-btn--ghost" id="exportClip" type="button" aria-describedby="clipHint">
+                  <span class="poster-icon poster-icon--ghost" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m15 10.5 4.5-2.6a1 1 0 0 1 1.5.9v5.4a1 1 0 0 1-1.5.9L15 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><rect x="3" y="7" width="12" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+                  </span>
+                  <span class="poster-copy">
+                    <strong data-clip-label>Export 6-second clip</strong>
+                    <small id="clipHint">Record the living sculpture as a short WebM video</small>
+                  </span>
+                  <span class="poster-format" aria-hidden="true">WEBM</span>
                 </button>
               </div>
 

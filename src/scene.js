@@ -852,6 +852,10 @@ export function createExperience({ canvas, onReady, onFallback } = {}) {
       composer.render();
       return canvas;
     },
+    captureStream(frameRate = 30) {
+      composer.render();
+      return typeof canvas.captureStream === 'function' ? canvas.captureStream(frameRate) : null;
+    },
     destroy() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointerMove);

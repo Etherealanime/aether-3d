@@ -800,6 +800,8 @@ html.is-playing .signal-foot span:first-child {
 }
 
 .poster-row {
+  display: grid;
+  gap: 0.65rem;
   margin-top: 1rem;
 }
 
@@ -838,6 +840,16 @@ html.is-playing .signal-foot span:first-child {
 .poster-btn:disabled {
   opacity: 0.6;
   pointer-events: none;
+}
+
+.poster-btn--ghost {
+  background: transparent;
+}
+
+.poster-icon--ghost {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
 }
 
 .poster-icon {

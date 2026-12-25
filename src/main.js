@@ -357,6 +357,107 @@ async function exportPoster() {
 
 if (exportPosterBtn) exportPosterBtn.addEventListener('click', exportPoster);
 
+/* --------------------------------------------------------------------------
+   Clip export (Remotion / programmatic-video idea from the same doc,
+   realised natively: record the live WebGL canvas with MediaRecorder)
+   -------------------------------------------------------------------------- */
+const exportClipBtn = document.getElementById('exportClip');
+const CLIP_SECONDS = 6;
+let exportingClip = false;
+
+function clipMimeType() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  const candidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+  return candidates.find((type) => {
+    try {
+      return MediaRecorder.isTypeSupported(type);
+    } catch {
+      return false;
+    }
+  }) || '';
+}
+
+function clipFileName(mode, mimeType) {
+  const slug = mode.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+  return `aether-${slug}-clip-${new Date().toISOString().slice(0, 10)}.${ext}`;
+}
+
+async function exportClip() {
+  if (exportingClip || exportingPoster) return;
+  if (!experience || root.classList.contains('no-webgl')) {
+    showToast('Clip export needs the live 3D scene — WebGL is unavailable here.');
+    return;
+  }
+  const mimeType = clipMimeType();
+  const stream = mimeType ? experience.captureStream(30) : null;
+  if (!mimeType || !stream) {
+    showToast('Video recording is not supported in this browser — try the PNG poster instead.');
+    return;
+  }
+
+  const label = exportClipBtn ? exportClipBtn.querySelector('[data-clip-label]') : null;
+  const originalLabel = label ? label.textContent : '';
+  exportingClip = true;
+  if (exportClipBtn) exportClipBtn.disabled = true;
+
+  const chunks = [];
+  let recorder = null;
+  let countdown = null;
+  try {
+    recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 12_000_000 });
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size) chunks.push(event.data);
+    };
+    const stopped = new Promise((resolve) => {
+      recorder.onstop = resolve;
+    });
+
+    let remaining = CLIP_SECONDS;
+    if (label) label.textContent = `Recording… ${remaining}s`;
+    countdown = window.setInterval(() => {
+      remaining -= 1;
+      if (label && remaining > 0) label.textContent = `Recording… ${remaining}s`;
+    }, 1000);
+
+    recorder.start(250);
+    await delay(CLIP_SECONDS * 1000);
+    recorder.stop();
+    await stopped;
+    stream.getTracks().forEach((track) => track.stop());
+
+    const blob = new Blob(chunks, { type: mimeType.split(';')[0] });
+    if (!blob.size) throw new Error('Clip came back empty.');
+    const url = URL.createObjectURL(blob);
+    const fileName = clipFileName(MODES[state.mode], mimeType);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`Clip saved — ${fileName}`, 3800);
+  } catch (error) {
+    console.warn('Clip export failed:', error);
+    showToast('Could not record the clip. Try the PNG poster instead.');
+  } finally {
+    if (countdown) window.clearInterval(countdown);
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    exportingClip = false;
+    if (exportClipBtn) exportClipBtn.disabled = false;
+    if (label && originalLabel) label.textContent = originalLabel;
+  }
+}
+
+if (exportClipBtn) exportClipBtn.addEventListener('click', exportClip);
+
 if (consoleEl) {
   consoleEl.addEventListener(
     'pointermove',

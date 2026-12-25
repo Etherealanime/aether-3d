@@ -1,0 +1,17 @@
+{
+  "name": "AETHER — Hear the unseen",
+  "short_name": "AETHER",
+  "description": "An audio-reactive 3D sculpture you can play. Bend the light, choose a mood, and wake a generative score synthesized live in your browser.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
