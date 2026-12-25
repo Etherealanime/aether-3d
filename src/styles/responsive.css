@@ -511,6 +511,33 @@
     letter-spacing: 0.06em;
   }
 
+  .poster-row {
+    margin-top: 0.85rem;
+  }
+
+  .poster-btn {
+    gap: 0.7rem;
+    padding: 0.72rem 0.82rem;
+    border-radius: 0.95rem;
+  }
+
+  .poster-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .poster-copy strong {
+    font-size: 0.9rem;
+  }
+
+  .poster-copy small {
+    font-size: 0.56rem;
+  }
+
+  .poster-format {
+    display: none;
+  }
+
   .console-foot {
     gap: 0.5rem;
     margin-top: 0.85rem;

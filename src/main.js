@@ -223,6 +223,140 @@ modeButtons.forEach((button, index) => {
 
 volumeInput.addEventListener('input', (event) => syncVolume(event.target.value));
 
+/* --------------------------------------------------------------------------
+   Poster export (Canvas Design idea from the 48 Antigravity Skills doc:
+   turn the live scene into a shareable visual poster, exported as PNG)
+   -------------------------------------------------------------------------- */
+const exportPosterBtn = document.getElementById('exportPoster');
+let exportingPoster = false;
+
+function posterFileName(mode) {
+  const slug = mode.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return `aether-${slug}-${new Date().toISOString().slice(0, 10)}.png`;
+}
+
+function drawPosterOverlay(ctx, width, height, mode) {
+  const pad = Math.round(width * 0.055);
+  const displayFont = '"Syne Variable", "Manrope Variable", system-ui, sans-serif';
+  const monoFont = '"Geist Mono Variable", ui-monospace, monospace';
+  const paper = 'rgba(243, 240, 232, 0.96)';
+
+  // Readability gradients top + bottom (the live frame stays untouched in the middle).
+  let gradient = ctx.createLinearGradient(0, 0, 0, height * 0.26);
+  gradient.addColorStop(0, 'rgba(4, 6, 11, 0.55)');
+  gradient.addColorStop(1, 'rgba(4, 6, 11, 0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height * 0.26);
+
+  gradient = ctx.createLinearGradient(0, height * 0.6, 0, height);
+  gradient.addColorStop(0, 'rgba(4, 6, 11, 0)');
+  gradient.addColorStop(1, 'rgba(4, 6, 11, 0.84)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, height * 0.6, width, height * 0.4);
+
+  // Fine inset frame.
+  const inset = Math.max(14, Math.round(width * 0.012));
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = Math.max(1.5, width * 0.0012);
+  ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
+
+  // Top: wordmark + volume line.
+  const topY = Math.round(height * 0.09);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = paper;
+  ctx.font = `700 ${Math.round(width * 0.027)}px ${displayFont}`;
+  ctx.fillText('AETHER°', pad, topY);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(243, 240, 232, 0.62)';
+  ctx.font = `${Math.round(width * 0.0155)}px ${monoFont}`;
+  ctx.fillText('VOL. 01 — GENERATIVE LIGHT & SOUND', width - pad, topY);
+  ctx.textAlign = 'left';
+
+  // Bottom: accent rule, mood title, key/tempo line, date.
+  const ruleY = height - Math.round(height * 0.212);
+  const ruleGradient = ctx.createLinearGradient(pad, 0, pad + width * 0.1, 0);
+  ruleGradient.addColorStop(0, mode.css.accent);
+  ruleGradient.addColorStop(1, mode.css.accent2);
+  ctx.fillStyle = ruleGradient;
+  ctx.fillRect(pad, ruleY, Math.round(width * 0.1), Math.max(4, Math.round(width * 0.004)));
+
+  ctx.fillStyle = paper;
+  ctx.font = `700 ${Math.round(width * 0.06)}px ${displayFont}`;
+  ctx.fillText(mode.name, pad, height - Math.round(height * 0.118));
+
+  ctx.fillStyle = mode.css.accent;
+  ctx.font = `${Math.round(width * 0.018)}px ${monoFont}`;
+  const subtitle = `${mode.keyLabel} · ${mode.bpm} BPM — SYNTHESIZED LIVE IN YOUR BROWSER`;
+  ctx.fillText(subtitle, pad, height - Math.round(height * 0.062));
+
+  const date = new Date()
+    .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    .replace(',', '')
+    .toUpperCase();
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(243, 240, 232, 0.6)';
+  ctx.fillText(date, width - pad, height - Math.round(height * 0.062));
+  ctx.textAlign = 'left';
+}
+
+async function exportPoster() {
+  if (exportingPoster) return;
+  if (!experience || root.classList.contains('no-webgl')) {
+    showToast('Poster export needs the live 3D scene — WebGL is unavailable here.');
+    return;
+  }
+
+  const label = exportPosterBtn ? exportPosterBtn.querySelector('[data-poster-label]') : null;
+  const originalLabel = label ? label.textContent : '';
+  exportingPoster = true;
+  if (exportPosterBtn) exportPosterBtn.disabled = true;
+  if (label) label.textContent = 'Rendering poster…';
+
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    // Fresh frame, copied synchronously in the same task — no await in between.
+    const source = experience.captureFrame();
+    const mode = MODES[state.mode];
+    const landscape = source.width >= source.height;
+    const targetWidth = landscape ? 1920 : 1440;
+    const targetHeight = Math.round((targetWidth * source.height) / Math.max(1, source.width));
+
+    const poster = document.createElement('canvas');
+    poster.width = targetWidth;
+    poster.height = targetHeight;
+    const posterCtx = poster.getContext('2d');
+    posterCtx.drawImage(source, 0, 0, targetWidth, targetHeight);
+    drawPosterOverlay(posterCtx, targetWidth, targetHeight, mode);
+
+    const blob = await new Promise((resolve, reject) => {
+      poster.toBlob((value) => (value ? resolve(value) : reject(new Error('Poster could not be rendered.'))), 'image/png');
+    });
+
+    const url = URL.createObjectURL(blob);
+    const fileName = posterFileName(mode);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`Poster saved — ${fileName}`, 3800);
+  } catch (error) {
+    console.warn('Poster export failed:', error);
+    showToast('Could not export the poster. Try again in a moment.');
+  } finally {
+    exportingPoster = false;
+    if (exportPosterBtn) exportPosterBtn.disabled = false;
+    if (label && originalLabel) label.textContent = originalLabel;
+  }
+}
+
+if (exportPosterBtn) exportPosterBtn.addEventListener('click', exportPoster);
+
 if (consoleEl) {
   consoleEl.addEventListener(
     'pointermove',

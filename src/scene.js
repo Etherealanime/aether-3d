@@ -847,6 +847,11 @@ export function createExperience({ canvas, onReady, onFallback } = {}) {
       drag.targetY = 0;
       drag.spin = 0;
     },
+    captureFrame() {
+      // Render synchronously so callers can copy the drawing buffer in the same task.
+      composer.render();
+      return canvas;
+    },
     destroy() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointerMove);
