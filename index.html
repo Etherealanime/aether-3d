@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en" class="no-js is-loading">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>AETHER — Hear the unseen</title>
+    <meta
+      name="description"
+      content="AETHER is an audio-reactive 3D sculpture you can play. Bend the light with your cursor, choose a mood, and wake a generative score synthesized live in your browser."
+    />
+    <meta name="theme-color" content="#05060a" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AETHER" />
+    <meta property="og:title" content="AETHER — Hear the unseen" />
+    <meta
+      property="og:description"
+      content="An audio-reactive 3D sculpture you can play. Bend the light, choose a mood, and wake a score synthesized live in your browser."
+    />
+    <meta property="og:url" content="https://etherealanime.github.io/aether-3d/" />
+    <meta property="og:image" content="https://etherealanime.github.io/aether-3d/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AETHER — Hear the unseen" />
+    <meta
+      name="twitter:description"
+      content="An audio-reactive 3D sculpture you can play. Bend the light, choose a mood, and wake a score synthesized live in your browser."
+    />
+    <meta name="twitter:image" content="https://etherealanime.github.io/aether-3d/og-image.jpg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Boot screen -->
+    <div class="preloader" id="preloader" aria-hidden="true">
+      <div class="preloader-inner">
+        <div class="preloader-top">
+          <span class="brand brand--loader">
+            <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="5.4" fill="currentColor" />
+              <ellipse cx="18" cy="18" rx="15" ry="6.4" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 18 18)" />
+              <circle class="brand-mark-dot" cx="30.2" cy="9.8" r="1.9" />
+            </svg>
+            <span class="brand-word">AETHER<sup>°</sup></span>
+          </span>
+          <span class="mini-label">Vol. 01 — Generative light &amp; sound</span>
+        </div>
+        <div class="preloader-center">
+          <p class="preloader-word">Tuning the <em>unseen</em></p>
+          <div class="preloader-bar"><span id="loaderBar"></span></div>
+        </div>
+        <div class="preloader-foot">
+          <span>Best experienced with headphones</span>
+          <span id="loaderPct">000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Atmosphere + scene -->
+    <div class="fallback-orb" aria-hidden="true"></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
+
+    <!-- Custom cursor -->
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <span class="cursor-ring"></span>
+      <span class="cursor-dot"></span>
+    </div>
+
+    <!-- Navigation -->
+    <header class="nav" id="siteNav">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="Aether — back to top">
+          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="5.4" fill="currentColor" />
+            <ellipse cx="18" cy="18" rx="15" ry="6.4" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 18 18)" />
+            <circle class="brand-mark-dot" cx="30.2" cy="9.8" r="1.9" />
+          </svg>
+          <span class="brand-word">AETHER<sup>°</sup></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#manifesto" data-nav="manifesto">Manifesto</a>
+          <a href="#studio" data-nav="studio">Instrument</a>
+          <a href="#closing" data-nav="closing">Listen</a>
+        </nav>
+
+        <div class="nav-right">
+          <span class="nav-live"><i aria-hidden="true"></i>Live</span>
+          <button class="sound-pill" type="button" data-play-toggle aria-pressed="false" aria-label="Toggle generative sound">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span data-sound-label>Sound off</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================================================================ HERO -->
+      <section class="hero" id="top" data-section="hero" aria-labelledby="hero-title">
+        <div class="hero-inner container">
+          <div class="hero-head">
+            <p class="eyebrow hero-fade">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Live generative sculpture
+              <span class="eyebrow-sep" aria-hidden="true">/</span>
+              Vol. 01
+            </p>
+            <h1 class="hero-title" id="hero-title" aria-label="Hear the unseen.">
+              <span class="title-line"><span class="line-inner">Hear the</span></span>
+              <span class="title-line title-line--serif"
+                ><span class="line-inner"><em>unseen</em><span class="title-dot">.</span></span></span
+              >
+            </h1>
+          </div>
+
+          <div class="hero-orb-slot" aria-hidden="true"></div>
+
+          <div class="hero-body">
+            <p class="hero-lede hero-fade">
+              A living sculpture made of light and sound. Move your cursor to bend it, pick a mood, and turn the sound on to wake it.
+            </p>
+            <div class="hero-actions hero-fade">
+              <button class="btn btn--primary" type="button" data-play-toggle aria-pressed="false">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg class="icon-play" viewBox="0 0 24 24"><path d="M8.2 5.2v13.6L19 12 8.2 5.2Z" fill="currentColor" /></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24"><path d="M7 5h3.7v14H7V5Zm6.3 0H17v14h-3.7V5Z" fill="currentColor" /></svg>
+                </span>
+                <span data-play-label>Play the sculpture</span>
+              </button>
+              <a class="btn btn--ghost" href="#studio">
+                <span class="when-desktop">Explore the instrument</span>
+                <span class="when-mobile">Explore</span>
+                <svg class="btn-arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0 6-6m-6 6-6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-hint hero-fade" aria-hidden="true">
+            <span class="mouse-glyph"><i></i></span>
+            <span class="hero-hint-copy">
+              <strong>Move to bend <span>·</span> drag to spin</strong>
+              <small>Double-click the scene to reset</small>
+            </span>
+          </div>
+
+          <aside class="hero-meta hero-fade" aria-label="Current mood">
+            <div class="meta-top">
+              <span class="mini-label">Now resonating</span>
+              <span class="meta-live"><i aria-hidden="true"></i>Live</span>
+            </div>
+            <div class="meta-main">
+              <strong data-mode-name>Lucid drift</strong>
+              <span class="meta-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="meta-foot">
+              <span data-mode-key>C Lydian</span>
+              <span data-mode-bpm>72 BPM</span>
+              <span class="meta-headphones">Headphones advised</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="hero-rail" aria-hidden="true">
+          <span>Scroll to resonate</span>
+          <i></i>
+          <span>01 / 04</span>
+        </div>
+      </section>
+
+      <!-- ============================================================= MARQUEE -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span>Sound you can see</span><i>✦</i><span>Form you can feel</span><i>✦</i><span>Light you can hear</span><i>✦</i><span>Play the unseen</span><i>✦</i>
+          </div>
+          <div class="marquee-group">
+            <span>Sound you can see</span><i>✦</i><span>Form you can feel</span><i>✦</i><span>Light you can hear</span><i>✦</i><span>Play the unseen</span><i>✦</i>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================== MANIFESTO -->
+      <section class="manifesto section" id="manifesto" data-section="manifesto" aria-labelledby="manifesto-title">
+        <div class="container">
+          <div class="section-top">
+            <span class="section-label"><i aria-hidden="true"></i>01 / Manifesto</span>
+            <span class="section-aside">A note on light, sound &amp; play</span>
+          </div>
+
+          <h2 class="sr-only" id="manifesto-title">Manifesto</h2>
+          <p class="manifesto-lead reveal-words" aria-label="Sound is not only heard. It has weight, texture, temperature. We built a machine that lets you see its shape — and shape it back.">
+            <span class="w">Sound</span> <span class="w">is</span> <span class="w">not</span> <span class="w">only</span> <span class="w">heard.</span>
+            <span class="w">It</span> <span class="w">has</span> <span class="w">weight,</span> <span class="w">texture,</span> <span class="w">temperature.</span>
+            <span class="w">We</span> <span class="w">built</span> <span class="w">a</span> <span class="w">machine</span> <span class="w">that</span> <span class="w">lets</span> <span class="w">you</span>
+            <span class="w w--accent"><em>see</em></span> <span class="w w--accent"><em>its</em></span> <span class="w w--accent"><em>shape</em></span>
+            <span class="w">—</span> <span class="w">and</span> <span class="w">shape</span> <span class="w">it</span> <span class="w">back.</span>
+          </p>
+
+          <div class="principles">
+            <article class="principle reveal">
+              <div class="principle-top">
+                <span class="mini-label">01 — Luminous</span>
+                <span class="principle-mark" aria-hidden="true">✦</span>
+              </div>
+              <h3>Light, with a pulse.</h3>
+              <p>Every note reshapes the surface in real time. Colour, displacement and glow all breathe with the score — nothing here is pre-rendered.</p>
+            </article>
+            <article class="principle reveal">
+              <div class="principle-top">
+                <span class="mini-label">02 — Generative</span>
+                <span class="principle-mark" aria-hidden="true">✦</span>
+              </div>
+              <h3>A score that never repeats.</h3>
+              <p>No samples. No loops. Each chord, sub and glassy pluck is synthesized live in your browser, seeded fresh on every visit.</p>
+            </article>
+            <article class="principle reveal">
+              <div class="principle-top">
+                <span class="mini-label">03 — Playable</span>
+                <span class="principle-mark" aria-hidden="true">✦</span>
+              </div>
+              <h3>Built for the in-between.</h3>
+              <p>Part instrument, part sculpture, part playground. Move your cursor to tilt it, click and drag to spin it, choose a mood to change its weather.</p>
+            </article>
+          </div>
+
+          <div class="stats reveal" role="list" aria-label="Aether in numbers">
+            <div class="stat" role="listitem">
+              <strong>03</strong>
+              <span>Moods to explore</span>
+            </div>
+            <div class="stat" role="listitem">
+              <strong>00</strong>
+              <span>Samples or loops</span>
+            </div>
+            <div class="stat" role="listitem">
+              <strong>∞</strong>
+              <span>One-of-one variations</span>
+            </div>
+            <div class="stat" role="listitem">
+              <strong>100<sup>%</sup></strong>
+              <span>Generated in your browser</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== STUDIO -->
+      <section class="studio section" id="studio" data-section="studio" aria-labelledby="studio-title">
+        <div class="container">
+          <div class="section-top">
+            <span class="section-label"><i aria-hidden="true"></i>02 / The instrument</span>
+            <span class="section-aside">Real-time WebGL · Live synthesis</span>
+          </div>
+
+          <div class="studio-grid">
+            <div class="studio-heading reveal">
+              <h2 class="section-title" id="studio-title">Tune the <em>unseen.</em></h2>
+              <p class="studio-intro">
+                Three moods, one shape-shifting sculpture. Choose a frequency, wake the sound, and bend the light with your cursor.
+              </p>
+            </div>
+
+            <div class="studio-stage" data-orbit-drag>
+              <figure class="stage-caption reveal">
+                <figcaption>
+                  <span class="mini-label">Fig. 01 — The sculpture</span>
+                  <p>No video, no images. Every surface and sound is generated live in your browser, right now.</p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="console reveal" id="console" data-no-drag>
+              <div class="console-glow" aria-hidden="true"></div>
+
+              <div class="console-head">
+                <span class="console-title"><i class="signal-dot" aria-hidden="true"></i>Resonance console</span>
+                <span class="console-status" data-audio-status>Audio off</span>
+              </div>
+
+              <div class="moods" role="group" aria-label="Choose a mood">
+                <button class="mood is-active" type="button" data-mode="lucid" aria-pressed="true">
+                  <span class="mood-swatch mood-swatch--lucid" aria-hidden="true"><i></i></span>
+                  <span class="mood-copy">
+                    <strong>Lucid drift</strong>
+                    <small>Glassy · weightless · wide open</small>
+                  </span>
+                  <span class="mood-meta">
+                    <span class="mood-index">01</span>
+                    <span class="mood-key">C Lydian · 72</span>
+                    <span class="mood-check" aria-hidden="true">
+                      <svg viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                  </span>
+                </button>
+
+                <button class="mood" type="button" data-mode="velvet" aria-pressed="false">
+                  <span class="mood-swatch mood-swatch--velvet" aria-hidden="true"><i></i></span>
+                  <span class="mood-copy">
+                    <strong>Velvet hours</strong>
+                    <small>Warm · intimate · unhurried</small>
+                  </span>
+                  <span class="mood-meta">
+                    <span class="mood-index">02</span>
+                    <span class="mood-key">F♯ Minor · 84</span>
+                    <span class="mood-check" aria-hidden="true">
+                      <svg viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                  </span>
+                </button>
+
+                <button class="mood" type="button" data-mode="solar" aria-pressed="false">
+                  <span class="mood-swatch mood-swatch--solar" aria-hidden="true"><i></i></span>
+                  <span class="mood-copy">
+                    <strong>Solar bloom</strong>
+                    <small>Radiant · bright · alive</small>
+                  </span>
+                  <span class="mood-meta">
+                    <span class="mood-index">03</span>
+                    <span class="mood-key">D Major · 96</span>
+                    <span class="mood-check" aria-hidden="true">
+                      <svg viewBox="0 0 16 16"><path d="m3.2 8.4 3 3 6.6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="transport">
+                <button class="play-orb" type="button" data-play-toggle aria-label="Play the sculpture" aria-pressed="false">
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.4v13.2L19 12 8.6 5.4Z" fill="currentColor" /></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7V5Zm6.4 0H17v14h-3.6V5Z" fill="currentColor" /></svg>
+                </button>
+                <div class="transport-copy">
+                  <span class="mini-label">Generative score</span>
+                  <strong data-transport-label>Press play to awaken</strong>
+                </div>
+                <div class="volume">
+                  <div class="volume-head">
+                    <label class="mini-label" for="volume">Volume</label>
+                    <output id="volumeOut" for="volume">72</output>
+                  </div>
+                  <input id="volume" type="range" min="0" max="100" step="1" value="72" aria-label="Volume" />
+                </div>
+              </div>
+
+              <div class="signal">
+                <div class="signal-head">
+                  <span class="mini-label">Output signal</span>
+                  <span class="signal-time" id="signalTime">00:00</span>
+                </div>
+                <canvas id="waveform" aria-hidden="true"></canvas>
+                <div class="signal-foot">
+                  <span data-signal-state>Idle — waiting for you</span>
+                  <span data-signal-key>C Lydian · 72 BPM</span>
+                </div>
+              </div>
+
+              <div class="console-foot">
+                <div><span>Mood</span><strong data-console-mode>Lucid drift</strong></div>
+                <div><span>Key</span><strong data-key-label>C Lydian</strong></div>
+                <div><span>Tempo</span><strong data-bpm-label>72 BPM</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= CLOSING -->
+      <section class="closing section" id="closing" data-section="closing" aria-labelledby="closing-title">
+        <div class="container closing-inner">
+          <div class="closing-copy">
+            <span class="section-label closing-anchor"><i aria-hidden="true"></i>03 / Stay a while</span>
+            <h2 class="closing-title" id="closing-title">Don't just look.<br /><em>Listen.</em></h2>
+            <p class="closing-lede">
+              The sculpture is already waiting. Press play, turn it up, and let the light move through you.
+            </p>
+
+            <div class="closing-space" aria-hidden="true"></div>
+
+            <div class="closing-actions">
+              <button class="btn btn--primary btn--lg" type="button" data-play-toggle aria-pressed="false">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg class="icon-play" viewBox="0 0 24 24"><path d="M8.2 5.2v13.6L19 12 8.2 5.2Z" fill="currentColor" /></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24"><path d="M7 5h3.7v14H7V5Zm6.3 0H17v14h-3.7V5Z" fill="currentColor" /></svg>
+                </span>
+                <span data-play-label>Play the sculpture</span>
+              </button>
+              <a class="btn btn--ghost" href="#studio">Back to the console</a>
+            </div>
+            <p class="closing-note">No sign-up. No downloads. Just headphones and a little curiosity.</p>
+          </div>
+          <div class="closing-space closing-space--desktop" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================ FOOTER -->
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="Aether — back to top">
+            <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="5.4" fill="currentColor" />
+              <ellipse cx="18" cy="18" rx="15" ry="6.4" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 18 18)" />
+              <circle class="brand-mark-dot" cx="30.2" cy="9.8" r="1.9" />
+            </svg>
+            <span class="brand-word">AETHER<sup>°</sup></span>
+          </a>
+          <p>An interactive poem in light &amp; sound. Built to be felt before it's understood.</p>
+        </div>
+        <div class="footer-col">
+          <span class="mini-label">Explore</span>
+          <a href="#manifesto">Manifesto</a>
+          <a href="#studio">The instrument</a>
+          <a href="#closing">Listen</a>
+        </div>
+        <div class="footer-col">
+          <span class="mini-label">Colophon</span>
+          <span>Three.js · WebGL · Web Audio</span>
+          <span>Zero samples, endless variations</span>
+          <a href="https://github.com/Etherealanime/aether-3d" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© 2026 Aether Studio</span>
+        <span>Made for headphones &amp; curiosity</span>
+        <span>Set your volume. Shift your frequency.</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+    <script>
+      // Safety net: never let the boot screen block the page if the module fails to load.
+      window.addEventListener('load', function () {
+        window.setTimeout(function () {
+          var preloader = document.getElementById('preloader');
+          if (preloader && !preloader.classList.contains('is-done')) {
+            preloader.classList.add('is-done');
+            document.body.classList.add('is-loaded');
+            document.documentElement.classList.remove('is-loading');
+            window.setTimeout(function () {
+              preloader.classList.add('is-gone');
+            }, 1000);
+          }
+        }, 5000);
+      });
+    </script>
+  </body>
+</html>

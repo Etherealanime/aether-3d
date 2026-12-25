@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://etherealanime.github.io/aether-3d/sitemap.xml

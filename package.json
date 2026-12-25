@@ -1,0 +1,22 @@
+{
+  "name": "aether-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AETHER — an audio-reactive 3D sculpture you can play.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/syne": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
